@@ -9,6 +9,7 @@ import PermissionRoute from '@/routes/PermissionRoute'
 import { ACTION_CODES, MODULE_CODES } from '@/constants/permissionCodes'
 import { rolesRoutes } from '@/features/access-management/roles'
 import { usersRoutes } from '@/features/access-management/users'
+import { modulesRoutes } from '@/features/access-management/modules'
 
 export const router = createBrowserRouter([
   {
@@ -29,6 +30,10 @@ export const router = createBrowserRouter([
                 {
                   element: <PermissionRoute module={MODULE_CODES.USERS} action={ACTION_CODES.VIEW} />,
                   children: usersRoutes,
+                },
+                {
+                  element: <PermissionRoute module={MODULE_CODES.MODULES} action={ACTION_CODES.VIEW} />,
+                  children: modulesRoutes,
                 },
               ],
           },
