@@ -101,28 +101,27 @@ const validateUpdateModule = [
     .withMessage('isActive must be a boolean'),
 
     body().custom((value) => {
-        const allowedFields = ['name','code','isActive'];
+    const allowedFields = ['name', 'code', 'isActive'];
 
-        if(!value || typeof value !== 'object' || Array.isArray(value))
-        {
-            throw new Error('Request body must be an object');
-        }
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        throw new Error('Request body must be an object');
+    }
 
-        const key = Object.key(value);
-        if(!key.some((key) => allowedFields.includes(key))){
-            throw new Error('Provide at least one field for update')
-        };
+    const keys = Object.keys(value);
 
-        const invalidFields = key.filter(
-            (key) => !allowedFields.includes(key)
-        );
+    if (!keys.some((key) => allowedFields.includes(key))) {
+        throw new Error('Provide at least one field for update');
+    }
 
-        if(invalidFields.isLength > 0)
-        {
-            throw new Error(`Unsupported Fields: ${invalidFields.join(', ')}`);
-        }
-        return true;
-    }),
+    const invalidFields = keys.filter((key) => !allowedFields.includes(key));
+
+    if (invalidFields.length > 0) {
+        throw new Error(`Unsupported Fields: ${invalidFields.join(', ')}`);
+    }
+    return true;
+}),
+
+validateRequest,
 ];
 
 const validateListModules = [
