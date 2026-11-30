@@ -11,6 +11,7 @@ export default function RolesTable({
   onSort,
   onView,
   onEdit,
+  onManagePermissions,
   onDelete,
   status,
   onStatusChange
@@ -63,6 +64,7 @@ export default function RolesTable({
         <RowActions
           onView={onView && (() => onView(role))}
           onEdit={onEdit && (() => onEdit(role))}
+          onManagePermissions={onManagePermissions && (() => onManagePermissions(role))}
           onDelete={onDelete && (() => onDelete(role))}
         />
       ),
