@@ -3,16 +3,19 @@ import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog, PageHeader, TablePagination } from '@/components/common'
 import { ACTION_CODES, MODULE_CODES } from '@/constants/permissionCodes'
-import { usePermissions } from '@/features/auth'
 import { RoleFormDialog, RolesFilters, RolesTable, RoleViewDialog } from '../components'
 import { useRoleMutations } from '../hooks/useRoleMutations'
 import { useRolesTable } from '../hooks/useRolesTable'
+import { useMe, usePermissions } from '@/features/auth'
+import { PermissionManagementDialog } from '@/features/access-management/permissions'
 
 export default function RolesPage() {
   const { can } = usePermissions()
   const canCreate = can(MODULE_CODES.ROLES, ACTION_CODES.CREATE)
   const canUpdate = can(MODULE_CODES.ROLES, ACTION_CODES.UPDATE)
   const canDelete = can(MODULE_CODES.ROLES, ACTION_CODES.DELETE)
+  const canViewPermissions = can(MODULE_CODES.PERMISSIONS, ACTION_CODES.VIEW)
+  const { data: currentUser, isLoading: isMeLoading } = useMe()
 
   const table = useRolesTable()
   const { createRole, updateRole, deleteRole } = useRoleMutations()
@@ -20,6 +23,11 @@ export default function RolesPage() {
   const [formState, setFormState] = useState({ open: false, role: null })
   const [viewState, setViewState] = useState({ open: false, role: null })
   const [deleteState, setDeleteState] = useState({ open: false, role: null })
+  const [permissionState, setPermissionState] = useState({ open: false, role: null })
+  const isOwnRole =
+    currentUser?.roleId != null &&
+    permissionState.role?.id != null &&
+    String(currentUser.roleId) === String(permissionState.role.id)
 
   const handleSave = async (payload) => {
     if (formState.role) {
@@ -84,6 +92,11 @@ export default function RolesPage() {
             onSort={table.toggleSort}
             onView={(role) => setViewState({ open: true, role })}
             onEdit={canUpdate ? (role) => setFormState({ open: true, role }) : undefined}
+             onManagePermissions={
+                canViewPermissions
+                ? (role) => setPermissionState({ open: true, role })
+                : undefined
+            }
             onDelete={canDelete ? (role) => setDeleteState({ open: true, role }) : undefined}
           />
           <TablePagination
@@ -115,6 +128,14 @@ export default function RolesPage() {
         confirmText="Delete"
         isLoading={deleteRole.isPending}
         onConfirm={handleDelete}
+      />
+
+        <PermissionManagementDialog
+        open={permissionState.open}
+        onOpenChange={(open) => setPermissionState((state) => ({ ...state, open }))}
+        role={permissionState.role}
+        isOwnRole={isOwnRole}
+        isOwnRoleLoading={isMeLoading}
       />
     </div>
   )
